@@ -1,0 +1,12 @@
+# SysClean — .gitignore
+
+# Runtime logs generados por el script
+logs/
+*.log
+
+# Archivos temporales
+*.tmp
+*.bak
+
+# Secretos o configs locales sobreescritos
+cleanup.local.conf
