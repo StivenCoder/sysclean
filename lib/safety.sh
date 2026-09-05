@@ -31,6 +31,8 @@ readonly NEVER_DELETE=(
   "$HOME/.gemini"
   "$HOME/.zshrc"
   "$HOME/.zsh_history"
+  "$HOME/.zhistory"
+  "$HOME/.bash_history"
   "$HOME/.p10k.zsh"
   "$HOME/.bashrc"
   "$HOME/.profile"

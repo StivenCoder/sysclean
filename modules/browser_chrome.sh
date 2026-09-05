@@ -30,6 +30,10 @@ clean_chrome() {
     "$chrome_dir/Default/blob_storage"
     "$chrome_dir/Default/AutofillAiModelCache"
     "$chrome_dir/Default/BudgetDatabase"
+    # Service Worker HTTP caches (1GB+ típico en dev). Se regeneran solos.
+    # NO se toca Service Worker/Database (contiene los registros activos).
+    "$chrome_dir/Default/Service Worker/CacheStorage"
+    "$chrome_dir/Default/Service Worker/ScriptCache"
   )
 
   local total_freed=0

@@ -9,7 +9,7 @@ BIN_DIR="${BIN_DIR:-$HOME/.local/bin}"
 TARGET_LINK="$BIN_DIR/cleanup"
 
 echo "=========================================="
-echo "Installing SysClean v$(cat "$SOURCE_DIR/VERSION" 2>/dev/null || echo "2.1.1") to $INSTALL_DIR..."
+echo "Installing SysClean v$(cat "$SOURCE_DIR/VERSION" 2>/dev/null || echo "2.4.0") to $INSTALL_DIR..."
 echo "=========================================="
 
 # Ensure directories exist

@@ -1,4 +1,4 @@
-# 🧹 SysClean v2.1.1 — System Cleanup for Arch / Manjaro Linux
+# 🧹 SysClean v2.4.0 — System Cleanup for Arch / Manjaro Linux
 
 SysClean es un sistema profesional, modular e inteligente de limpieza y optimización del sistema para **Manjaro / Arch Linux**.
 
@@ -8,11 +8,11 @@ SysClean es un sistema profesional, modular e inteligente de limpieza y optimiza
 
 ```text
 ~/sysclean/                # Repositorio Git / Código fuente
-├── cleanup.sh             # Entrypoint principal v2.1.1
+├── cleanup.sh             # Entrypoint principal v2.4.0
 ├── cleanup.conf           # Configuración global de retención y módulos
 ├── install.sh             # Instalador autónomo XDG (~/.local/share/sysclean)
 ├── uninstall.sh           # Desinstalador completo XDG
-├── VERSION                # Versión semver del sistema (2.1.1)
+├── VERSION                # Versión semver del sistema (2.4.0)
 ├── CHANGELOG.md           # Historial de cambios
 ├── README.md              # Documentación general
 ├── .gitignore             # Control de exclusiones Git
@@ -21,15 +21,16 @@ SysClean es un sistema profesional, modular e inteligente de limpieza y optimiza
 │   ├── safety.sh          # Motor de protección de rutas y credenciales
 │   ├── engine.sh          # Cargador dinámico de plugins y API register_module
 │   └── detect.sh          # Detector inteligente de apps y escáner de cachés
-├── modules/               # 9 Módulos oficiales de aplicaciones
+├── modules/               # 12 Módulos oficiales de aplicaciones
 │   ├── browser_chrome.sh, browser_firefox.sh, browser_chromium.sh
-│   ├── pacman.sh, kde_cache.sh, logs.sh, npm.sh, vscode.sh, flatpak.sh
+│   ├── pacman.sh, kde_cache.sh, logs.sh, npm.sh, pnpm.sh, devcache.sh
+│   ├── vscode.sh, flatpak.sh, privacy.sh (opt-in)
 ├── plugins/               # Directorio drop-in para plugins del usuario
 │   └── README.md          # Guía completa de desarrollo de plugins
 └── tests/                 # Suite de pruebas unitarias (100% Cobertura)
-    ├── run_tests.sh       # Runner principal (7 suites)
+    ├── run_tests.sh       # Runner principal (8 suites)
     ├── test_core.sh, test_safety.sh, test_engine.sh, test_detect.sh
-    ├── test_modules.sh, test_cli.sh, test_installer.sh
+    ├── test_modules.sh, test_cli.sh, test_installer.sh, test_functional.sh
 ```
 
 ---
@@ -82,6 +83,9 @@ cleanup --discover 20
 # Ejecutar únicamente módulos específicos
 cleanup --modules chrome,firefox,npm
 
+# Borrar historial shell + vaciar papelera (opt-in, sin deshacer)
+cleanup --modules privacy
+
 # Mostrar versión instalada o ayuda
 cleanup --version
 cleanup --help
@@ -117,6 +121,7 @@ SysClean cuenta con un motor de seguridad impenetrable (`lib/safety.sh`) que **j
 - Configuración, almacenamiento y extensiones de VSCode (`~/.config/Code/User/*`).
 - Configuraciones de OpenCode (`~/.config/opencode`) y Antigravity (`~/.gemini`).
 - Archivos de configuración del shell (`.bashrc`, `.zshrc`, `.p10k.zsh`).
+- Historiales del shell (`.bash_history`, `.zsh_history`, `.zhistory`) — salvo invocación explícita de `cleanup --modules privacy` (opt-in, sin deshacer).
 
 ---
 

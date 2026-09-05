@@ -2,7 +2,7 @@
 # SysClean — Module: Visual Studio Code
 
 register_module "vscode" "code" "clean_vscode" \
-  "Limpia VSCode VSIX cache y HTTP cache temporal"
+  "Limpia caches regenerables de VSCode (VSIX, HTTP, GPU, CachedData)"
 
 clean_vscode() {
   log_info "Limpiando VSCode cache temporal"
@@ -14,25 +14,34 @@ clean_vscode() {
 
   local total_freed=0
 
-  local vsix_cache="$HOME/.config/Code/CachedExtensionVSIXs"
-  if [[ -d "$vsix_cache" ]]; then
-    local size
-    size=$(du -sb "$vsix_cache" 2>/dev/null | awk '{print $1}' || echo 0)
-    run_cmd rm -rf "$vsix_cache"
-    total_freed=$((total_freed + size))
-    TOTAL_FREED=$((${TOTAL_FREED:-0} + size))
-    log_clean "VSCode VSIX cache: $(human_diff "$size")"
-  fi
+  # Caches 100% regenerables (se recrean al abrir VSCode).
+  # NUNCA se toca: User/settings.json, workspaceStorage, globalStorage,
+  # extensiones instaladas ni agent-host/sdk-cache (SDKs del agente).
+  local vscode_targets=(
+    "$HOME/.config/Code/CachedExtensionVSIXs"
+    "$HOME/.config/Code/Cache"
+    "$HOME/.config/Code/CachedData"
+    "$HOME/.config/Code/GPUCache"
+    "$HOME/.config/Code/DawnWebGPUCache"
+    "$HOME/.config/Code/DawnGraphiteCache"
+    "$HOME/.config/Code/Code Cache"
+    "$HOME/.config/Code/Crashpad"
+  )
 
-  local vscode_cache="$HOME/.config/Code/Cache"
-  if [[ -d "$vscode_cache" ]]; then
-    local size
-    size=$(du -sb "$vscode_cache" 2>/dev/null | awk '{print $1}' || echo 0)
-    run_cmd rm -rf "$vscode_cache"
-    total_freed=$((total_freed + size))
-    TOTAL_FREED=$((${TOTAL_FREED:-0} + size))
-    log_clean "VSCode HTTP cache: $(human_diff "$size")"
-  fi
+  for target in "${vscode_targets[@]}"; do
+    if [[ -e "$target" ]]; then
+      if is_protected "$target"; then
+        log_error "ABORTADO: ruta protegida: $target"
+        continue
+      fi
+      local size
+      size=$(du -sb "$target" 2>/dev/null | awk '{print $1}' || echo 0)
+      run_cmd rm -rf "$target"
+      total_freed=$((total_freed + size))
+      TOTAL_FREED=$((${TOTAL_FREED:-0} + size))
+      log_clean "VSCode cache: $(basename "$target") ($(human_diff "$size"))"
+    fi
+  done
 
   log_clean "VSCode total liberado: $(human_diff "$total_freed")"
 }

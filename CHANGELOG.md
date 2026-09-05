@@ -5,6 +5,38 @@ Todas las modificaciones notables de **SysClean** están documentadas en este ar
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 y este proyecto se rige por [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-09-05
+
+### Added
+- **pnpm**: limpia restos de instalaciones interrumpidas (`~/.local/share/pnpm/.tools/*/*_tmp_*`, p. ej. ~100MB tras un `pnpm env` fallido). pnpm nunca referencia esos dirs.
+- **npm**: limpia binarios npx (`~/.npm/_npx`, re-descargables) y `NPM_CLEAN_CACHE=0` ahora sí omite el módulo (antes la flag existía pero se ignoraba).
+- **devcache**: nueva categoría Prisma (`~/.cache/prisma`, regenerable con `prisma generate`), opt-out vía `DEV_CLEAN_PRISMA=1`.
+- **Tests**: `test_functional.sh` cubre los tres casos en modo real (tmp de pnpm, `_npx`, Prisma); `test_modules.sh` exige `DEV_CLEAN_PRISMA=1`.
+
+## [2.3.0] - 2026-09-05
+
+### Added
+- **Módulo `privacy` (OPT-IN)** (`modules/privacy.sh`): trunca historiales de shell (`.bash_history`, `.zsh_history`, `.zhistory`) con `truncate -s 0` (conserva el archivo para no romper la sesión) y vacía la papelera XDG (`~/.local/share/Trash/files` + `info`, recreando los directorios). No está en `DEFAULT_MODULES`: solo se ejecuta con `cleanup --modules privacy`. Opt-out por categoría con `PRIVACY_CLEAN_HISTORY` y `PRIVACY_EMPTY_TRASH`.
+
+### Changed
+- **`lib/safety.sh`**: `NEVER_DELETE` ahora también protege `~/.zhistory` y `~/.bash_history` (antes solo `.zsh_history`), así ningún otro módulo puede tocar historiales por accidente. El módulo `privacy` es la única excepción explícita.
+- **`tests/test_functional.sh`**: nueva 8ª suite que ejecuta `pnpm`, `devcache` y `privacy` en modo REAL contra un HOME aislado (mktemp + stub de pnpm), verificando borrado de verdad: poda multi-versión de Playwright, `.vite`/`.turbo`/`.next/cache`/`__pycache__`, preservación de `.env`/fuente/`node_modules`, truncado de historial y vaciado de papelera.
+
+### Fixed
+- **devcache (find `-o`)**: el `find` de `node_modules/.vite` / `node_modules/.cache` unía ramas con `-o` sin paréntesis, así `-print0` solo aplicaba a la segunda rama y `.vite` jamás se encontraba. Ahora usa `\( -path A -o -path B \)`.
+- **devcache/pnpm (`set -e`)**: `_clean_devcache_projects` y `clean_pnpm` terminaban en `[[ ... ]] && log_...`; cuando la condición era falsa la función retornaba 1 y `set -e` abortaba todo el cleanup en ejecuciones reales (silenciosas). Ahora usan `if/fi` explícito. Auditoría extendida a todos los módulos: el resto termina en `log_*` o `if/fi` (retorno 0).
+
+## [2.2.0] - 2026-09-05
+
+### Added
+- **Módulo `pnpm`** (`modules/pnpm.sh`): ejecuta `pnpm store prune` (elimina solo paquetes no referenciados del store en `~/.local/share/pnpm/store`) y limpia la metadata regenerable de `~/.cache/pnpm/metadata-*`. Opt-out vía `PNPM_STORE_PRUNE=0`. Cubre el hueco de `npm.sh` para desarrolladores full-stack con pnpm (~2.9GB típicos entre store + metadata).
+- **Módulo `devcache`** (`modules/devcache.sh`): limpia solo caches regenerables de desarrollo — versiones antiguas de navegadores Playwright en `~/.cache/ms-playwright` (conserva la más reciente de cada familia), build caches por proyecto (`.turbo`, `.next/cache`, `node_modules/.vite`, `node_modules/.cache`) y bytecode Python (`__pycache__`, `*.pyc`, `.pytest_cache`, `.ruff_cache`, `.mypy_cache`). Escanea `DEV_SCAN_ROOTS` (por defecto `~/Proyectos`), configurable por categoría con `DEV_CLEAN_PLAYWRIGHT_OLD`, `DEV_CLEAN_BUILD_CACHES` y `DEV_CLEAN_PYTHON`. Nunca toca `node_modules` activos, `.env` ni SDKs.
+- **`cleanup.conf`**: nuevas opciones `PNPM_STORE_PRUNE`, `DEV_CLEAN_*`, `DEV_SCAN_ROOTS`; `DEFAULT_MODULES` ahora incluye `pnpm` y `devcache`.
+
+### Changed
+- **Chrome** (`modules/browser_chrome.sh`): ahora limpia `Service Worker/CacheStorage` y `Service Worker/ScriptCache` (~1.1GB típicos en dev). Preserva `Service Worker/Database` (registros activos), cookies, sesiones e historial.
+- **VSCode** (`modules/vscode.sh`): además de VSIX y HTTP cache, limpia `CachedData`, `GPUCache`, `Dawn*Cache`, `Code Cache` y `Crashpad` (todo regenerable). Sigue preservando settings, workspaceStorage, extensiones y `agent-host/sdk-cache`.
+
 ## [2.1.1] - 2026-07-27
 
 ### Added

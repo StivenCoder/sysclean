@@ -30,6 +30,9 @@ PROTECTED_PATHS=(
   "$HOME/.ssh"
   "$HOME/.bashrc"
   "$HOME/.zshrc"
+  "$HOME/.zsh_history"
+  "$HOME/.zhistory"
+  "$HOME/.bash_history"
 )
 
 for path in "${PROTECTED_PATHS[@]}"; do

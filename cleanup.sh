@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SysClean v2.1.1 — System Cleanup for Arch / Manjaro Linux
+# SysClean v2.4.0 — System Cleanup for Arch / Manjaro Linux
 # Author: stivencoder | License: MIT
 # Supports: Arch / Manjaro Linux (any desktop environment)
 set -euo pipefail
@@ -26,7 +26,7 @@ fi
 # ── Usage ─────────────────────────────────────────────────────
 usage() {
   local version
-  version=$(cat "$PROJECT_DIR/VERSION" 2>/dev/null || echo "2.1.1")
+  version=$(cat "$PROJECT_DIR/VERSION" 2>/dev/null || echo "2.4.0")
   cat << EOF
 SysClean v${version} — System Cleanup for Arch / Manjaro Linux
 
@@ -63,7 +63,7 @@ while [[ $# -gt 0 ]]; do
       fi
       ;;
     --version)
-      cat "$PROJECT_DIR/VERSION" 2>/dev/null || echo "2.1.1"
+      cat "$PROJECT_DIR/VERSION" 2>/dev/null || echo "2.4.0"
       exit 0 ;;
     --modules)
       if [[ -z "${2:-}" ]]; then
@@ -117,7 +117,7 @@ else
 fi
 
 # ── Run ───────────────────────────────────────────────────────
-log_info "=== SysClean v$(cat "$PROJECT_DIR/VERSION" 2>/dev/null || echo "2.1.1") iniciado $(date '+%Y-%m-%d %H:%M:%S') ==="
+log_info "=== SysClean v$(cat "$PROJECT_DIR/VERSION" 2>/dev/null || echo "2.4.0") iniciado $(date '+%Y-%m-%d %H:%M:%S') ==="
 [[ "$DRY_RUN" -eq 1 ]] && log_warn "*** MODO DRY-RUN: ningún archivo será eliminado ***"
 
 run_modules "${EXEC_MODULES[@]}"
